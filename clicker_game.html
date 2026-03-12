@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clicker Game Ultimate + Upgrades</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; background: #ffeaa7; color: #333; margin:0;padding:0;}
+h1{margin-top:20px;color:#d35400;}
+#score,#time{font-size:28px;margin:10px;}
+button{padding:12px 25px;margin:8px;font-size:18px;border-radius:12px;border:none;cursor:pointer;}
+#click-button{background:linear-gradient(to bottom,#ff6b6b,#ff4757);color:white;box-shadow:0 5px #c0392b;}
+#click-button:hover{transform:scale(1.05);}
+.upgrade{display:block;width:250px;margin:5px auto;background:linear-gradient(to bottom,#74b9ff,#0984e3);color:white;box-shadow:0 4px #0984e3;}
+.upgrade:hover{transform:scale(1.05);}
+#chocobar{display:none;background:chocolate;color:white;padding:10px 20px;border-radius:10px;}
+#save-load{margin-top:15px;}
+#save-code{width:350px;font-size:16px;padding:5px;}
+</style>
+</head>
+<body>
+
+<h1>Clicker Game Ultimate</h1>
+<div id="time">Time: --:--:--</div>
+
+<button id="click-button">✨ Click Me! ✨</button>
+<div id="score">Cookies: 0</div>
+
+<button class="upgrade" id="click-upgrade">Upgrade Click (+1) - Cost: 10</button>
+<button class="upgrade" id="auto-clicker">Buy Auto-Clicker (+1/sec) - Cost: 50</button>
+<button class="upgrade" id="minion">Buy Clicky Minion (+5/sec) - Cost: 200</button>
+<button class="upgrade" id="mega-click">Mega Click (+10) - Cost: 1000</button>
+<button class="upgrade" id="super-auto">Super Auto-Clicker (+10/sec) - Cost: 2000</button>
+<button class="upgrade" id="factory">Cookie Factory (+50/sec) - Cost: 5000</button>
+
+<button id="chocobar">🍫 Choco Bar! +50</button>
+
+<div id="save-load">
+<input type="text" id="save-code" placeholder="Paste your 101010 code here">
+<br>
+<button id="copy-code">Generate 101010 Code</button>
+<button id="load-code">Load Code</button>
+</div>
+
+<script>
+let score=0,clickPower=1,autoClickers=0,minions=0;
+let clickUpgradeCost=10,autoClickerCost=50,minionCost=200;
+let megaClickCost=1000,superAutoCost=2000,factoryCost=5000;
+let megaClickPower=10,superAutoPower=10,factoryPower=50;
+
+const scoreDisplay=document.getElementById('score');
+const clickButton=document.getElementById('click-button');
+const clickUpgrade=document.getElementById('click-upgrade');
+const autoClickerBtn=document.getElementById('auto-clicker');
+const minionBtn=document.getElementById('minion');
+const megaClickBtn=document.getElementById('mega-click');
+const superAutoBtn=document.getElementById('super-auto');
+const factoryBtn=document.getElementById('factory');
+const timeDisplay=document.getElementById('time');
+const chocobar=document.getElementById('chocobar');
+const saveInput=document.getElementById('save-code');
+const loadButton=document.getElementById('load-code');
+const copyButton=document.getElementById('copy-code');
+
+function updateScore(){ 
+  scoreDisplay.textContent=`Cookies: ${score}`; 
+  if(score>=10000) alert("🎉 You Win! 10,000 Cookies Reached!");
+}
+
+function updateTime(){
+  const now=new Date();
+  const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0'),d=String(now.getDate()).padStart(2,'0'),
+  h=String(now.getHours()).padStart(2,'0'),min=String(now.getMinutes()).padStart(2,'0'),s=String(now.getSeconds()).padStart(2,'0');
+  timeDisplay.textContent=`Time: ${y}-${m}-${d} ${h}:${min}:${s}`;
+}
+setInterval(updateTime,1000);
+
+// Click
+clickButton.addEventListener('click',()=>{ score+=clickPower; updateScore(); });
+
+// Upgrades
+clickUpgrade.addEventListener('click',()=>{ if(score>=clickUpgradeCost){ score-=clickUpgradeCost; clickPower+=1; clickUpgradeCost=Math.floor(clickUpgradeCost*1.5); clickUpgrade.textContent=`Upgrade Click (+1) - Cost: ${clickUpgradeCost}`; updateScore(); }});
+autoClickerBtn.addEventListener('click',()=>{ if(score>=autoClickerCost){ score-=autoClickerCost; autoClickers+=1; autoClickerCost=Math.floor(autoClickerCost*1.5); autoClickerBtn.textContent=`Buy Auto-Clicker (+1/sec) - Cost: ${autoClickerCost}`; updateScore(); }});
+minionBtn.addEventListener('click',()=>{ if(score>=minionCost){ score-=minionCost; minions+=1; minionCost=Math.floor(minionCost*1.5); minionBtn.textContent=`Buy Clicky Minion (+5/sec) - Cost: ${minionCost}`; updateScore(); }});
+megaClickBtn.addEventListener('click',()=>{ if(score>=megaClickCost){ score-=megaClickCost; clickPower+=megaClickPower; megaClickCost=Math.floor(megaClickCost*2); megaClickBtn.textContent=`Mega Click (+10) - Cost: ${megaClickCost}`; updateScore(); }});
+superAutoBtn.addEventListener('click',()=>{ if(score>=superAutoCost){ score-=superAutoCost; autoClickers+=superAutoPower; superAutoCost=Math.floor(superAutoCost*2); superAutoBtn.textContent=`Super Auto-Clicker (+10/sec) - Cost: ${superAutoCost}`; updateScore(); }});
+factoryBtn.addEventListener('click',()=>{ if(score>=factoryCost){ score-=factoryCost; autoClickers+=factoryPower; factoryCost=Math.floor(factoryCost*2); factoryBtn.textContent=`Cookie Factory (+50/sec) - Cost: ${factoryCost}`; updateScore(); }});
+
+// Auto-Clicker Loop
+setInterval(()=>{ score+=autoClickers+minions*5; updateScore(); },1000);
+
+// Choco Bar
+function spawnChocoBar(){ if(Math.random()<0.1){ chocobar.style.display='inline-block'; setTimeout(()=>{chocobar.style.display='none';},5000); }}
+setInterval(spawnChocoBar,5000);
+chocobar.addEventListener('click',()=>{ score+=50; chocobar.style.display='none'; updateScore(); });
+
+// --- 101010 Save & Load ---
+function generate101010Code(){
+  // score|clickPower|autoClickers|minions|clickUpgradeCost|autoClickerCost|minionCost|megaClickCost|superAutoCost|factoryCost
+  return `${score}|${clickPower}|${autoClickers}|${minions}|${clickUpgradeCost}|${autoClickerCost}|${minionCost}|${megaClickCost}|${superAutoCost}|${factoryCost}`;
+}
+
+function load101010Code(code){
+  try{
+    const parts=code.split('|');
+    if(parts.length!==10) throw "Invalid";
+    score=parseInt(parts[0])||0;
+    clickPower=parseInt(parts[1])||1;
+    autoClickers=parseInt(parts[2])||0;
+    minions=parseInt(parts[3])||0;
+    clickUpgradeCost=parseInt(parts[4])||10;
+    autoClickerCost=parseInt(parts[5])||50;
+    minionCost=parseInt(parts[6])||200;
+    megaClickCost=parseInt(parts[7])||1000;
+    superAutoCost=parseInt(parts[8])||2000;
+    factoryCost=parseInt(parts[9])||5000;
+
+    clickUpgrade.textContent=`Upgrade Click (+1) - Cost: ${clickUpgradeCost}`;
+    autoClickerBtn.textContent=`Buy Auto-Clicker (+1/sec) - Cost: ${autoClickerCost}`;
+    minionBtn.textContent=`Buy Clicky Minion (+5/sec) - Cost: ${minionCost}`;
+    megaClickBtn.textContent=`Mega Click (+10) - Cost: ${megaClickCost}`;
+    superAutoBtn.textContent=`Super Auto-Clicker (+10/sec) - Cost: ${superAutoCost}`;
+    factoryBtn.textContent=`Cookie Factory (+50/sec) - Cost: ${factoryCost}`;
+
+    updateScore();
+    alert("Game state restored from 101010 code!");
+  }catch(e){ alert("Invalid 101010 code!"); }
+}
+
+// Copy / show code
+copyButton.addEventListener('click',()=>{
+  const code=generate101010Code();
+  saveInput.value=code;
+  saveInput.select();
+  saveInput.setSelectionRange(0,99999);
+  document.execCommand('copy'); 
+  alert("101010 code ready to copy!");
+});
+
+// Load code from input
+loadButton.addEventListener('click',()=>{ const code=saveInput.value.trim(); load101010Code(code); });
+
+</script>
+</body>
+</html>
